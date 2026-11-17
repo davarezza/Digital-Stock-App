@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\MainController;
+use App\Http\Controllers\User\CheckoutController;
 use App\Http\Controllers\User\WishListController;
 use Illuminate\Support\Facades\Route;
 
@@ -67,5 +68,6 @@ Route::middleware('auth')->group(function () {
             'destroy' => 'wishlist.destroy',
         ]);
         Route::patch('/wishlist/{wishlist}/note', [WishListController::class, 'updateNote'])->name('wishlist.updateNote');
+        Route::post('/wishlist/checkout-whatsapp', [CheckoutController::class, 'checkoutWhatsapp'])->name('wishlist.checkout.wa');
     });
 });

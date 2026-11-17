@@ -60,19 +60,24 @@
 </div>
 
 @if ($wishlistCount > 0)
-    <div class="mt-2 mx-4 bg-white border border-gray-200 rounded-2xl shadow-sm px-5 py-4 flex items-center justify-between gap-4">
-        <div>
-            <p class="text-xs text-gray-400 font-medium">Total Wishlist</p>
-            <p class="text-lg font-extrabold text-gray-900">
-                {{ $wishlistCount }} Barang
-            </p>
+    <div class="max-w-7xl mx-auto px-4 mt-6">
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <p class="text-xs text-gray-400 font-medium">Total Draft Wishlist</p>
+                <p class="text-lg font-extrabold text-gray-900">
+                    {{ $wishlistCount }} Barang
+                </p>
+            </div>
+
+            <form action="{{ route('wishlist.checkout.wa') }}" method="POST" target="_blank" onsubmit="setTimeout(() => window.location.reload(), 1500)">
+                @csrf
+                <button type="submit"
+                    class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-6 py-3 rounded-full transition shadow-sm cursor-pointer">
+                    <i class='bx bxl-whatsapp text-2xl'></i>
+                    Kirim Pesanan ke WA
+                </button>
+            </form>
         </div>
-        <a href="{{ $waUrl }}"
-            target="_blank"
-            class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-6 py-3 rounded-full transition shadow-sm">
-            <i class='bx bxl-whatsapp text-2xl'></i>
-            Kirim Pesan ke WA
-        </a>
     </div>
 @endif
 
