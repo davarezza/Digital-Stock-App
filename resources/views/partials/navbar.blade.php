@@ -31,6 +31,12 @@
                         </button>
                     </form>
                 @else
+                    <a href="{{ route('user.orders.index') }}"
+                       class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-700 border border-gray-300 hover:border-green-500 hover:text-green-600 px-3 sm:px-3.5 py-2 rounded-full transition"
+                       title="Riwayat & Status Pesanan">
+                        <i class='bx bx-receipt text-base'></i>
+                        <span class="hidden sm:inline">Pesanan</span>
+                    </a>
                     <a href="{{ route('wishlist.index') }}" class="relative shrink-0 group mr-1" title="Daftar Keinginan">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition">
                             <i class='bx bx-heart text-gray-600 text-xl sm:text-2xl group-hover:text-green-600 transition'></i>

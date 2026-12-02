@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Inventory;
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,145 +13,113 @@ class OrderController extends Controller
 {
     public function index()
     {
-        $orders = Order::with('user')
+        $orders = Order::with(['user', 'orderItems.product.productUnits', 'orderItems.productUnit'])
             ->latest()
             ->paginate(10);
 
         return view('admin.orders.index', compact('orders'));
     }
 
-    public function show(Order $order)
-    {
-        $order->load(['orderItems.product', 'orderItems.productUnit', 'user']);
-
-        return view('admin.orders.show', compact('order'));
-    }
-
     public function edit(Order $order)
     {
-        $order->load(['orderItems.product', 'orderItems.productUnit']);
+        $order->load(['user', 'orderItems.product.productUnits', 'orderItems.productUnit']);
 
         return view('admin.orders.edit', compact('order'));
     }
 
     public function update(Request $request, Order $order)
     {
-        $validated = $request->validate([
-            'customer_name'      => 'required|string|max:255',
-            'customer_phone'     => 'required|string|max:20',
-            'order_type'         => 'required|string',
-            'status'             => 'required|in:pending,processed,completed,cancelled',
-            'items'              => 'nullable|array',
-            'items.*.quantity'   => 'required|integer|min:0',
+        $request->validate([
+            'status' => 'required|in:pending,processed,completed,cancelled',
         ]);
 
+        $newStatus = $request->status;
         $oldStatus = $order->status;
-        $newStatus = $validated['status'];
 
-        $allowedTransitions = [
-            'pending'   => ['pending', 'processed', 'cancelled'],
-            'processed' => ['processed', 'completed', 'cancelled'],
-            'completed' => ['completed', 'cancelled'],
-            'cancelled' => ['cancelled'],
-        ];
-
-        if (!in_array($newStatus, $allowedTransitions[$oldStatus] ?? [])) {
-            return back()->withInput()
-                ->withErrors(['status' => "Status pesanan tidak dapat diubah dari {$oldStatus} kembali ke {$newStatus}."]);
+        if ($newStatus === $oldStatus) {
+            return redirect()->back()->with('info', 'Tidak ada perubahan status pesanan.');
         }
+
+        $order->load(['orderItems.product.productUnits', 'orderItems.productUnit']);
 
         try {
-            DB::transaction(function () use ($validated, $order, $oldStatus, $newStatus) {
-                $order->load(['orderItems.product', 'orderItems.productUnit']);
-
-                if (in_array($oldStatus, ['processed', 'completed'])) {
-                    $this->adjustOrderStock($order, 'restore');
-                }
-
-                $newTotalValue = 0;
-                if (!empty($validated['items'])) {
+            DB::transaction(function () use ($order, $oldStatus, $newStatus) {
+                // KASUS A: Owner Menyetujui / Memproses Pesanan (pending -> processed / completed)
+                if ($oldStatus === 'pending' && in_array($newStatus, ['processed', 'completed'])) {
+                    // 1. Validasi kecukupan stok seluruh item terlebih dahulu
                     foreach ($order->orderItems as $item) {
-                        if (isset($validated['items'][$item->id])) {
-                            $newQty = (int) $validated['items'][$item->id]['quantity'];
-                            if ($newQty <= 0) {
-                                $item->delete();
-                            } else {
-                                $item->update(['quantity' => $newQty]);
-                                $newTotalValue += ($item->price_at_purchase * $newQty);
-                            }
-                        } else {
-                            $newTotalValue += ($item->price_at_purchase * $item->quantity);
+                        $product = Product::lockForUpdate()->find($item->product_id);
+                        $unit = $item->productUnit ?? $product->productUnits->sortByDesc('conversion_factor')->first();
+                        $factor = $unit ? $unit->conversion_factor : 1;
+                        $neededPcs = $item->quantity * $factor;
+
+                        if (!$product || $product->stock < $neededPcs) {
+                            $unitName = $unit->unit_name ?? 'Unit';
+                            $availUnit = $factor > 0 ? floor(($product->stock ?? 0) / $factor) : 0;
+                            throw new \Exception(
+                                "Stok '{$product->name}' belum mencukupi! Dibutuhkan {$item->quantity} {$unitName} ({$neededPcs} Pcs), tersedia {$availUnit} {$unitName} ({$product->stock} Pcs). Silakan tambah stok barang terlebih dahulu."
+                            );
                         }
                     }
-                } else {
+
+                    // 2. Potong stok di tabel products & inventories
                     foreach ($order->orderItems as $item) {
-                        $newTotalValue += ($item->price_at_purchase * $item->quantity);
+                        $product = Product::lockForUpdate()->find($item->product_id);
+                        $unit = $item->productUnit ?? $product->productUnits->sortByDesc('conversion_factor')->first();
+                        $factor = $unit ? $unit->conversion_factor : 1;
+                        $deductPcs = $item->quantity * $factor;
+
+                        $product->decrement('stock', $deductPcs);
+
+                        // Potong stok pada lokasi gudang yang tersedia
+                        $remainingToDeduct = $deductPcs;
+                        $inventories = Inventory::where('product_id', $product->id)
+                            ->where('stock_pcs', '>', 0)
+                            ->orderByDesc('stock_pcs')
+                            ->get();
+
+                        foreach ($inventories as $inv) {
+                            if ($remainingToDeduct <= 0) break;
+                            $take = min($inv->stock_pcs, $remainingToDeduct);
+                            $inv->decrement('stock_pcs', $take);
+                            $remainingToDeduct -= $take;
+                        }
                     }
                 }
 
-                $order->update([
-                    'customer_name'  => $validated['customer_name'],
-                    'customer_phone' => $validated['customer_phone'],
-                    'order_type'     => $validated['order_type'],
-                    'total_value'    => $newTotalValue,
-                    'status'         => $newStatus,
-                ]);
+                // KASUS B: Owner Menolak / Membatalkan Pesanan yang Sudah Terlanjur Diproses (processed -> cancelled)
+                if (in_array($oldStatus, ['processed', 'completed']) && $newStatus === 'cancelled') {
+                    foreach ($order->orderItems as $item) {
+                        $product = Product::lockForUpdate()->find($item->product_id);
+                        if (!$product) continue;
 
-                $order->load(['orderItems.product', 'orderItems.productUnit']);
-                if (in_array($newStatus, ['processed', 'completed'])) {
-                    $this->adjustOrderStock($order, 'deduct');
+                        $unit = $item->productUnit ?? $product->productUnits->sortByDesc('conversion_factor')->first();
+                        $factor = $unit ? $unit->conversion_factor : 1;
+                        $returnPcs = $item->quantity * $factor;
+
+                        $product->increment('stock', $returnPcs);
+
+                        $mainInv = Inventory::where('product_id', $product->id)->orderBy('location_id')->first();
+                        if ($mainInv) {
+                            $mainInv->increment('stock_pcs', $returnPcs);
+                        }
+                    }
                 }
+
+                $order->status = $newStatus;
+                $order->save();
             });
-
-            return redirect()->route('admin.orders.show', $order->id)
-                ->with('success', 'Pesanan berhasil diperbarui dan stok telah disesuaikan.');
-
         } catch (\Exception $e) {
-            return back()->withInput()
-                ->withErrors(['error' => 'Gagal memperbarui pesanan: ' . $e->getMessage()]);
+            return redirect()->back()->with('error', $e->getMessage());
         }
-    }
 
-    public function destroy(Order $order)
-    {
-        DB::transaction(function () use ($order) {
-            if (in_array($order->status, ['processed', 'completed'])) {
-                $order->load(['orderItems.product', 'orderItems.productUnit']);
-                $this->adjustOrderStock($order, 'restore');
-            }
-            $order->delete();
-        });
+        $messages = [
+            'processed' => 'Pesanan disetujui dan stok gudang otomatis terpotong.',
+            'completed' => 'Pesanan ditandai selesai.',
+            'cancelled' => 'Pesanan ditolak / dibatalkan.',
+            'pending'   => 'Status dikembalikan ke menunggu persetujuan.',
+        ];
 
-        return redirect()->route('admin.orders.index')
-            ->with('success', 'Pesanan berhasil dihapus.');
-    }
-
-    private function adjustOrderStock(Order $order, string $action): void
-    {
-        foreach ($order->orderItems as $item) {
-            $product = $item->product;
-            if (!$product) continue;
-
-            $conversionFactor = $item->productUnit ? ($item->productUnit->conversion_factor ?? 1) : 1;
-            $totalPcs = $item->quantity * $conversionFactor;
-
-            if ($action === 'deduct') {
-                $product->decrement('stock', $totalPcs);
-            } else {
-                $product->increment('stock', $totalPcs);
-            }
-
-            $inventory = Inventory::where('product_id', $product->id)
-                ->orderByDesc('stock_pcs')
-                ->first();
-
-            if ($inventory) {
-                if ($action === 'deduct') {
-                    $inventory->decrement('stock_pcs', $totalPcs);
-                } else {
-                    $inventory->increment('stock_pcs', $totalPcs);
-                }
-            }
-        }
+        return redirect()->route('admin.orders.index')->with('success', $messages[$newStatus] ?? 'Status pesanan diperbarui.');
     }
 }

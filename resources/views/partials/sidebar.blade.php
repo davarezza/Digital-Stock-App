@@ -1,9 +1,9 @@
 <div id="sidebar-overlay"
-     class="fixed inset-0 bg-black/40 z-30 hidden opacity-0 lg:hidden transition-opacity duration-300"
+     class="fixed inset-0 bg-black/40 z-30 hidden opacity-0 lg:hidden print:hidden transition-opacity duration-300"
      onclick="closeSidebar()">
 </div>
 
-<div class="lg:hidden fixed top-3 left-3 z-50">
+<div class="lg:hidden print:hidden fixed top-3 left-3 z-50">
     <button onclick="toggleSidebar()"
             class="w-10 h-10 bg-white rounded-xl shadow flex items-center justify-center border border-gray-200">
         <i id="hamburger-icon" class="fa-solid fa-bars text-gray-700 text-base"></i>
@@ -13,7 +13,7 @@
 <aside id="sidebar"
        class="w-52 min-h-screen bg-white border-r border-gray-200 flex flex-col shrink-0 shadow-sm
               fixed top-0 left-0 z-40 -translate-x-full transition-transform duration-300
-              lg:relative lg:translate-x-0 lg:z-auto">
+              lg:relative lg:translate-x-0 lg:z-auto print:hidden">
     <div class="flex items-center gap-2.5 px-4 py-4 border-b border-gray-100">
         <div class="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center shrink-0 shadow">
             <i class="fa-solid fa-boxes-stacked text-white text-sm"></i>
@@ -46,6 +46,14 @@
             <i class="fa-solid fa-shield-heart text-sm w-4 text-center shrink-0
                       {{ request()->routeIs('admin.wishlist*') ? 'text-white' : 'text-gray-400' }}"></i>
             <span class="text-sm font-medium">Barang Favorit</span>
+        </a>
+
+        <a href="{{ route('admin.reports.monthly') }}"
+           class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition
+                  {{ request()->routeIs('admin.reports*') ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+            <i class="fa-solid fa-file-invoice-dollar text-sm w-4 text-center shrink-0
+                      {{ request()->routeIs('admin.reports*') ? 'text-white' : 'text-gray-400' }}"></i>
+            <span class="text-sm font-medium">Laporan Bulanan</span>
         </a>
 
         <div class="border-t border-gray-100 my-3"></div>

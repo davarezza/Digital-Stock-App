@@ -13,6 +13,16 @@ use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
+    public function myOrders()
+    {
+        $orders = Order::with(['orderItems.product', 'orderItems.productUnit'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
+
+        return view('user.orders', compact('orders'));
+    }
+
     public function checkoutWhatsapp(Request $request)
     {
         $user = Auth::user();
@@ -52,20 +62,23 @@ class CheckoutController extends Controller
                     $qty = (int) ($request->input("quantities.{$item->id}") ?? 1);
                     $qty = max(1, $qty);
 
-                    $unitId = $request->input("units.{$item->id}") ?: null;
+                    $unitId = $request->input("units.{$item->id}");
+                    $unit = $unitId
+                        ? $product->productUnits->where('id', $unitId)->first()
+                        : $product->productUnits->sortByDesc('conversion_factor')->first();
+
                     $unitPrice = $product->price;
+                    $resolvedUnitId = null;
 
-                    if ($unitId) {
-                        $unit = $product->productUnits->where('id', $unitId)->first();
-                        if ($unit) {
-                            $applicablePrice = $unit->productPrices
-                                ->where('min_quantity', '<=', $qty)
-                                ->sortByDesc('min_quantity')
-                                ->first();
+                    if ($unit) {
+                        $resolvedUnitId = $unit->id;
+                        $applicablePrice = $unit->productPrices
+                            ->where('min_quantity', '<=', $qty)
+                            ->sortByDesc('min_quantity')
+                            ->first();
 
-                            if ($applicablePrice) {
-                                $unitPrice = $applicablePrice->price;
-                            }
+                        if ($applicablePrice) {
+                            $unitPrice = $applicablePrice->price;
                         }
                     }
 
@@ -74,7 +87,7 @@ class CheckoutController extends Controller
 
                     $itemsData[] = [
                         'product_id'        => $product->id,
-                        'product_unit_id'   => $unitId,
+                        'product_unit_id'   => $resolvedUnitId,
                         'quantity'          => $qty,
                         'price_at_purchase' => $unitPrice,
                     ];
@@ -102,8 +115,6 @@ class CheckoutController extends Controller
                         'price_at_purchase' => $data['price_at_purchase'],
                     ]);
                 }
-
-                // 2. Wishlist tidak dihapus agar tetap tersimpan
 
                 return $newOrder->load(['orderItems.product', 'orderItems.productUnit']);
             });

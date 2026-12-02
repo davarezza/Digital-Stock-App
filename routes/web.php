@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
         Route::get('/admin/wishlist', [DashboardController::class, 'wishlistAdmin'])->name('admin.wishlist');
         Route::get('/admin/location', [DashboardController::class, 'location'])->name('admin.location');
+        Route::post('/locations', [DashboardController::class, 'storeLocation'])->name('admin.locations.store');
 
         Route::resource('/admin/categories', CategoryController::class)->names([
             'index' => 'admin.categories.index',
@@ -58,6 +59,8 @@ Route::middleware('auth')->group(function () {
             'update' => 'admin.orders.update',
             'destroy' => 'admin.orders.destroy',
         ]);
+
+        Route::get('/admin/reports/monthly', [DashboardController::class, 'monthlyReport'])->name('admin.reports.monthly');
     });
 
     Route::middleware('user')->group(function () {
@@ -69,5 +72,6 @@ Route::middleware('auth')->group(function () {
         ]);
         Route::patch('/wishlist/{wishlist}/note', [WishListController::class, 'updateNote'])->name('wishlist.updateNote');
         Route::post('/wishlist/checkout-whatsapp', [CheckoutController::class, 'checkoutWhatsapp'])->name('wishlist.checkout.wa');
+        Route::get('/pesanan-saya', [CheckoutController::class, 'myOrders'])->name('user.orders.index');
     });
 });
