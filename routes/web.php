@@ -37,17 +37,17 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/admin/pos', [PosController::class, 'index'])->name('admin.pos.index');
         Route::post('/admin/pos', [PosController::class, 'store'])->name('admin.pos.store');
-
-        Route::get('/admin/staff', [StaffController::class, 'index'])->name('admin.staff.index');
-        Route::post('/admin/staff', [StaffController::class, 'store'])->name('admin.staff.store');
-        Route::patch('/admin/staff/{staff}/reset-password', [StaffController::class, 'resetPassword'])->name('admin.staff.reset-password');
-        Route::delete('/admin/staff/{staff}', [StaffController::class, 'destroy'])->name('admin.staff.destroy');
     });
 
     Route::middleware('admin')->group(function () {
         Route::get('/admin/wishlist', [DashboardController::class, 'wishlistAdmin'])->name('admin.wishlist');
         Route::post('/locations', [DashboardController::class, 'storeLocation'])->name('admin.locations.store');
         Route::get('/admin/reports/monthly', [DashboardController::class, 'monthlyReport'])->name('admin.reports.monthly');
+
+        Route::get('/admin/staff', [StaffController::class, 'index'])->name('admin.staff.index');
+        Route::post('/admin/staff', [StaffController::class, 'store'])->name('admin.staff.store');
+        Route::patch('/admin/staff/{staff}/reset-password', [StaffController::class, 'resetPassword'])->name('admin.staff.reset-password');
+        Route::delete('/admin/staff/{staff}', [StaffController::class, 'destroy'])->name('admin.staff.destroy');
 
         Route::resource('/admin/categories', CategoryController::class)->names([
             'index' => 'admin.categories.index',

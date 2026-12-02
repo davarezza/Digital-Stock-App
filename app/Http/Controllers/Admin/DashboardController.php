@@ -94,7 +94,7 @@ public function index()
 
     public function location()
     {
-        $locations = Location::with(['inventories.product'])
+        $locations = Location::with(['inventories.product.category'])
             ->withCount('inventories')
             ->withSum('inventories as total_stock_pcs', 'stock_pcs')
             ->get();
