@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\StockOperationController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\MainController;
@@ -32,6 +34,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/stock-operations', [StockOperationController::class, 'index'])->name('admin.stock.operations');
         Route::post('/admin/stock-transfers', [StockOperationController::class, 'storeTransfer'])->name('admin.stock.transfer');
         Route::post('/admin/stock-adjustments', [StockOperationController::class, 'storeAdjustment'])->name('admin.stock.adjustment');
+
+        Route::get('/admin/pos', [PosController::class, 'index'])->name('admin.pos.index');
+        Route::post('/admin/pos', [PosController::class, 'store'])->name('admin.pos.store');
+
+        Route::get('/admin/staff', [StaffController::class, 'index'])->name('admin.staff.index');
+        Route::post('/admin/staff', [StaffController::class, 'store'])->name('admin.staff.store');
+        Route::patch('/admin/staff/{staff}/reset-password', [StaffController::class, 'resetPassword'])->name('admin.staff.reset-password');
+        Route::delete('/admin/staff/{staff}', [StaffController::class, 'destroy'])->name('admin.staff.destroy');
     });
 
     Route::middleware('admin')->group(function () {

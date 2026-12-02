@@ -18,29 +18,6 @@
         <div class="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center shrink-0 shadow">
             <i class="fa-solid fa-boxes-stacked text-white text-sm"></i>
         </div>
-        <span class="text-base font-extrabold text-gray-900 tracking-tight">{{ config('app.name') }}</span>
-    </div>
-
-    <div id="sidebar-overlay"
-     class="fixed inset-0 bg-black/40 z-30 hidden opacity-0 lg:hidden print:hidden transition-opacity duration-300"
-     onclick="closeSidebar()">
-</div>
-
-<div class="lg:hidden print:hidden fixed top-3 left-3 z-50">
-    <button onclick="toggleSidebar()"
-            class="w-10 h-10 bg-white rounded-xl shadow flex items-center justify-center border border-gray-200">
-        <i id="hamburger-icon" class="fa-solid fa-bars text-gray-700 text-base"></i>
-    </button>
-</div>
-
-<aside id="sidebar"
-       class="w-52 min-h-screen bg-white border-r border-gray-200 flex flex-col shrink-0 shadow-sm
-              fixed top-0 left-0 z-40 -translate-x-full transition-transform duration-300
-              lg:relative lg:translate-x-0 lg:z-auto print:hidden">
-    <div class="flex items-center gap-2.5 px-4 py-4 border-b border-gray-100">
-        <div class="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center shrink-0 shadow">
-            <i class="fa-solid fa-boxes-stacked text-white text-sm"></i>
-        </div>
         <div class="leading-tight">
             <span class="block text-base font-extrabold text-gray-900 tracking-tight">{{ config('app.name') }}</span>
             <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
@@ -58,6 +35,14 @@
             <i class="fa-solid fa-chart-pie text-sm w-4 text-center shrink-0
                       {{ request()->routeIs('dashboard.index') ? 'text-white' : 'text-gray-400' }}"></i>
             <span class="text-sm font-semibold">Dashboard</span>
+        </a>
+
+        <a href="{{ route('admin.pos.index') }}"
+           class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition
+                  {{ request()->routeIs('admin.pos*') ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+            <i class="fa-solid fa-cash-register text-sm w-4 text-center shrink-0
+                      {{ request()->routeIs('admin.pos*') ? 'text-white' : 'text-gray-400' }}"></i>
+            <span class="text-sm font-medium">Kasir POS</span>
         </a>
 
         @if (auth()->user()->role === 'admin')
@@ -127,6 +112,17 @@
         <div class="border-t border-gray-100 my-3"></div>
 
         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 pb-2">Sistem</p>
+
+        @if (auth()->user()->role === 'admin')
+            <a href="{{ route('admin.staff.index') }}"
+               class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition
+                      {{ request()->routeIs('admin.staff*') ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+                <i class="fa-solid fa-users-gear text-sm w-4 text-center shrink-0
+                          {{ request()->routeIs('admin.staff*') ? 'text-white' : 'text-gray-400' }}"></i>
+                <span class="text-sm font-medium">Kelola Staf</span>
+            </a>
+        @endif
+
         <a href="{{ route('home') }}"
            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition">
             <i class="fa-solid fa-arrow-left text-sm w-4 text-center shrink-0 text-gray-400"></i>
@@ -142,34 +138,6 @@
             </button>
         </form>
     </nav>
-</aside>
-
-<script>
-    const sidebar  = document.getElementById('sidebar');
-    const overlay  = document.getElementById('sidebar-overlay');
-    const icon     = document.getElementById('hamburger-icon');
-    let isOpen = false;
-
-    function toggleSidebar() {
-        isOpen ? closeSidebar() : openSidebar();
-    }
-
-    function openSidebar() {
-        isOpen = true;
-        sidebar.classList.remove('-translate-x-full');
-        overlay.classList.remove('hidden');
-        setTimeout(() => overlay.classList.remove('opacity-0'), 10);
-        icon.className = 'fa-solid fa-xmark text-gray-700 text-base';
-    }
-
-    function closeSidebar() {
-        isOpen = false;
-        sidebar.classList.add('-translate-x-full');
-        overlay.classList.add('opacity-0');
-        setTimeout(() => overlay.classList.add('hidden'), 300);
-        icon.className = 'fa-solid fa-bars text-gray-700 text-base';
-    }
-</script>
 </aside>
 
 <script>
