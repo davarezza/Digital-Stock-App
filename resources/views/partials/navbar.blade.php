@@ -16,9 +16,8 @@
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 order-2 md:order-3">
             @auth
-                @if (auth()->user()->role === 'admin')
-                    <a href="{{ route('dashboard.index') }}"
-                       class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-700 border border-gray-300 hover:border-green-500 hover:text-green-600 px-3 sm:px-4 py-2 rounded-full transition">
+                @if (in_array(auth()->user()->role, ['admin', 'staff']))
+                    <a href="{{ route('dashboard.index') }}" ...>
                         <i class='bx bx-cog text-base'></i>
                         <span class="hidden sm:inline">Dashboard</span>
                     </a>

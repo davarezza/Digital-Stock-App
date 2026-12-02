@@ -13,12 +13,24 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'Admin Digital Stock',
-            'email' => 'admin@digitalstock.com',
-            'phone_number' => '6282114448178',
-            'password' => Hash::make('password123'),
-            'role' => 'admin',
-        ]);
+        User::updateOrCreate(
+            ['email' => 'admin@digitalstock.com'],
+            [
+                'name' => 'Admin Digital Stock',
+                'phone_number' => '6282114448178',
+                'password' => Hash::make('password123'),
+                'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'staff@digitalstock.com'],
+            [
+                'name' => 'Staf Gudang',
+                'phone_number' => '6282114448179',
+                'password' => Hash::make('password123'),
+                'role' => 'staff',
+            ]
+        );
     }
 }

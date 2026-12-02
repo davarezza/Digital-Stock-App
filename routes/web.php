@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\StockOperationController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\User\CheckoutController;
@@ -24,11 +25,19 @@ Route::middleware(['guest'])->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::middleware('admin')->group(function () {
+    Route::middleware('staff')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
-        Route::get('/admin/wishlist', [DashboardController::class, 'wishlistAdmin'])->name('admin.wishlist');
         Route::get('/admin/location', [DashboardController::class, 'location'])->name('admin.location');
+
+        Route::get('/admin/stock-operations', [StockOperationController::class, 'index'])->name('admin.stock.operations');
+        Route::post('/admin/stock-transfers', [StockOperationController::class, 'storeTransfer'])->name('admin.stock.transfer');
+        Route::post('/admin/stock-adjustments', [StockOperationController::class, 'storeAdjustment'])->name('admin.stock.adjustment');
+    });
+
+    Route::middleware('admin')->group(function () {
+        Route::get('/admin/wishlist', [DashboardController::class, 'wishlistAdmin'])->name('admin.wishlist');
         Route::post('/locations', [DashboardController::class, 'storeLocation'])->name('admin.locations.store');
+        Route::get('/admin/reports/monthly', [DashboardController::class, 'monthlyReport'])->name('admin.reports.monthly');
 
         Route::resource('/admin/categories', CategoryController::class)->names([
             'index' => 'admin.categories.index',
@@ -59,8 +68,6 @@ Route::middleware('auth')->group(function () {
             'update' => 'admin.orders.update',
             'destroy' => 'admin.orders.destroy',
         ]);
-
-        Route::get('/admin/reports/monthly', [DashboardController::class, 'monthlyReport'])->name('admin.reports.monthly');
     });
 
     Route::middleware('user')->group(function () {
