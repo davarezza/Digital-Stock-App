@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
             ['email' => 'admin@digitalstock.com'],
             [
                 'name' => 'Admin Digital Stock',
-                'phone_number' => '6282114448178',
+                'phone_number' => '628383583922',
                 'password' => Hash::make('password123'),
                 'role' => 'admin',
             ]

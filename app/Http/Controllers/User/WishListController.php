@@ -31,7 +31,7 @@ class WishListController extends Controller
             $message .= "\n\n";
         }
         $message .= "Terima kasih.";
-        $waUrl = "https://wa.me/" . config('app.wa_number', '6282114448178') . "?text=" . urlencode($message);
+        $waUrl = "https://wa.me/" . config('app.wa_number', '628383583922') . "?text=" . urlencode($message);
 
         return view('wishlist.index', [
             'wishlists' => $wishlists,
