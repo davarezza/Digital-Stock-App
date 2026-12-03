@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReceivableController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\StockOperationController;
 use App\Http\Controllers\Auth\AuthController;
@@ -37,6 +38,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/admin/pos', [PosController::class, 'index'])->name('admin.pos.index');
         Route::post('/admin/pos', [PosController::class, 'store'])->name('admin.pos.store');
+
+        Route::get('/admin/receivables', [ReceivableController::class, 'index'])->name('admin.receivables.index');
+        Route::post('/admin/receivables', [ReceivableController::class, 'store'])->name('admin.receivables.store');
+        Route::patch('/admin/receivables/{receivable}/pay', [ReceivableController::class, 'pay'])->name('admin.receivables.pay');
     });
 
     Route::middleware('admin')->group(function () {

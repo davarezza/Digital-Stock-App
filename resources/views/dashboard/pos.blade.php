@@ -45,13 +45,13 @@
         <form action="{{ route('admin.pos.store') }}" method="POST" id="pos-form">
             @csrf
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 pb-5 border-b border-gray-100">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                 <div>
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Gudang Pengambilan Stok</label>
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Gudang Stok</label>
                     <select name="location_id" id="location-select" required
                         class="w-full px-3 py-2 text-xs font-semibold text-gray-800 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white">
                         @foreach ($locations as $loc)
-                            <option value="{{ $loc->id }}" {{ $loc->id == 1 ? 'selected' : '' }}>
+                            <option value="{{ $loc->id }}" {{ old('location_id', 1) == $loc->id ? 'selected' : '' }}>
                                 {{ $loc->unit_name }}
                             </option>
                         @endforeach
@@ -59,21 +59,55 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Nama Pembeli (Opsional)</label>
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Toko Langganan (B2B)</label>
+                    <select name="customer_id" id="customer-select" onchange="toggleCustomerManual()"
+                        class="w-full px-3 py-2 text-xs font-semibold text-gray-800 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white">
+                        <option value="">-- Pembeli Umum / Walk-In --</option>
+                        @foreach ($customers as $cust)
+                            <option value="{{ $cust->id }}" {{ old('customer_id') == $cust->id ? 'selected' : '' }}>
+                                {{ $cust->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div id="manual-customer-box" class="{{ old('customer_id') ? 'opacity-50' : '' }}">
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Nama Pembeli</label>
                     <input type="text" name="customer_name" value="{{ old('customer_name') }}"
                         placeholder="Default: Pelanggan Walk-In"
                         class="w-full px-3 py-2 text-xs font-medium text-gray-800 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white">
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">No. HP / WA (Opsional)</label>
-                    <input type="text" name="customer_phone" value="{{ old('customer_phone') }}"
-                        placeholder="08xxx / -"
-                        class="w-full px-3 py-2 text-xs font-medium text-gray-800 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white">
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Metode Pembayaran</label>
+                    <select name="payment_method" id="payment-method-select" onchange="toggleKasbonFields()"
+                        class="w-full px-3 py-2 text-xs font-bold text-gray-800 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white">
+                        <option value="cash" {{ old('payment_method') === 'cash' ? 'selected' : '' }}>Tunai / Lunas</option>
+                        <option value="kasbon" {{ old('payment_method') === 'kasbon' ? 'selected' : '' }}>Kasbon / Tempo</option>
+                    </select>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between mb-3">
+            {{-- Panel Khusus Kasbon / Tempo --}}
+            <div id="kasbon-fields" class="{{ old('payment_method') === 'kasbon' ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+                <div>
+                    <label class="block text-[11px] font-bold text-amber-900 uppercase mb-1">Jatuh Tempo Pelunasan <span class="text-rose-500">*</span></label>
+                    <input type="date" name="due_date" value="{{ old('due_date', now()->addDays(7)->format('Y-m-d')) }}"
+                        class="w-full px-3 py-2 text-xs font-semibold text-gray-800 bg-white border border-amber-300 rounded-xl focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-amber-900 uppercase mb-1">Uang Muka / DP (Opsional)</label>
+                    <input type="number" name="down_payment" min="0" value="{{ old('down_payment', 0) }}"
+                        class="w-full px-3 py-2 text-xs font-semibold text-gray-800 bg-white border border-amber-300 rounded-xl focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-amber-900 uppercase mb-1">No. WhatsApp Penagihan</label>
+                    <input type="text" name="customer_phone" value="{{ old('customer_phone') }}" placeholder="628xxx"
+                        class="w-full px-3 py-2 text-xs font-medium text-gray-800 bg-white border border-amber-300 rounded-xl focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mb-3 pt-2 border-t border-gray-100">
                 <h2 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">Daftar Barang Dibeli</h2>
                 <button type="button" onclick="addPosRow()"
                     class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl transition">
@@ -138,6 +172,18 @@
 
     function formatRupiah(num) {
         return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function toggleKasbonFields() {
+        const method = document.getElementById('payment-method-select').value;
+        const box = document.getElementById('kasbon-fields');
+        method === 'kasbon' ? box.classList.remove('hidden') : box.classList.add('hidden');
+    }
+
+    function toggleCustomerManual() {
+        const custId = document.getElementById('customer-select').value;
+        const manualBox = document.getElementById('manual-customer-box');
+        custId ? manualBox.classList.add('opacity-50') : manualBox.classList.remove('opacity-50');
     }
 
     function addPosRow() {
@@ -273,7 +319,6 @@
 
     document.getElementById('location-select').addEventListener('change', recalculateTotals);
 
-    // Otomatis tampilkan 1 baris barang saat halaman dibuka
     document.addEventListener('DOMContentLoaded', () => {
         addPosRow();
     });

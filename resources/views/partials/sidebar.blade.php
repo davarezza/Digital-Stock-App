@@ -45,6 +45,14 @@
             <span class="text-sm font-medium">Kasir POS</span>
         </a>
 
+        <a href="{{ route('admin.receivables.index') }}"
+           class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition
+                  {{ request()->routeIs('admin.receivables*') ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+            <i class="fa-solid fa-hand-holding-dollar text-sm w-4 text-center shrink-0
+                      {{ request()->routeIs('admin.receivables*') ? 'text-white' : 'text-gray-400' }}"></i>
+            <span class="text-sm font-medium">Kasbon / Piutang</span>
+        </a>
+
         @if (auth()->user()->role === 'admin')
             <a href="{{ route('admin.orders.index') }}"
                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition
