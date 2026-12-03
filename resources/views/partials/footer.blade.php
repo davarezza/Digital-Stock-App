@@ -70,7 +70,7 @@
 
         <div class="border-t border-gray-800 mt-12 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
             <p class="text-xs text-gray-500">
-                © {{ date('Y') }} Grosir Kita. Semua hak dilindungi.
+                © {{ date('Y') }} Digital Stock. Semua hak dilindungi.
             </p>
         </div>
     </div>

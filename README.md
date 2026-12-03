@@ -1,59 +1,136 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Digital Stock — Sistem Informasi Inventaris Multi-Gudang & Penjualan B2B/B2C
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Digital Stock** adalah sistem informasi manajemen inventaris multi-gudang dan penjualan grosir/eceran berbasis web yang dibangun menggunakan **Laravel 12**, **Tailwind CSS (Vite)**, dan **MySQL**.
 
-## About Laravel
+Sistem ini mendukung:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Pencatatan stok fisik terpisah antar-gudang dalam satuan dasar (`Pcs`)
+- Konversi kemasan bertingkat (`Dus`, `Pack`, `Box`, `Pcs`)
+- Penetapan harga grosir otomatis
+- Transaksi kasir *walk-in* (POS)
+- Pencatatan kasbon/piutang B2B
+- Pemesanan katalog digital terintegrasi WhatsApp
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 1. Prasyarat Lingkungan (System Requirements)
 
-## Learning Laravel
+Pastikan perangkat lokal sudah terpasang komponen berikut:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **PHP** >= 8.2 (ekstensi aktif: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`)
+- **Composer** >= 2.x
+- **Node.js** >= 18.x dan **NPM** (wajib untuk menjalankan `npm run dev` pada aset Vite/Tailwind CSS)
+- **MySQL / MariaDB** (Laragon, XAMPP, atau MySQL Server 8.0+)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 2. Panduan Instalasi & Menjalankan Aplikasi (Dari File ZIP)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Ekstrak file ZIP proyek, buka terminal di direktori utama proyek, lalu jalankan langkah-langkah berikut **secara berurutan**.
 
-### Premium Partners
+### Langkah 1: Install Dependensi Backend (PHP) & Frontend (Node.js)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+composer install
+npm install
+```
 
-## Contributing
+### Langkah 2: Konfigurasi File Environment (`.env`)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Salin file `.env.example` menjadi `.env`:
 
-## Code of Conduct
+```bash
+cp .env.example .env
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Jika menggunakan Windows CMD (tanpa Git Bash):
 
-## Security Vulnerabilities
+```bat
+copy .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Generate kunci enkripsi aplikasi Laravel:
 
-## License
+```bash
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Langkah 3: Buat Database & Sesuaikan Koneksi
+
+1. Jalankan layanan Apache/Nginx dan MySQL (melalui Laragon atau XAMPP).
+2. Buat database kosong bernama `digital_stock` melalui phpMyAdmin atau MySQL CLI.
+3. Buka file `.env` dan pastikan konfigurasi berikut sesuai dengan server lokal Anda:
+
+```env
+APP_NAME="Digital Stock"
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=digital_stock
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### Langkah 4: Siapkan Isi Database
+
+Pilih **salah satu** cara berikut.
+
+**Cara A: Migrasi & Seeder (disarankan)**
+
+Perintah ini membangun seluruh struktur tabel sekaligus mengisi akun pengujian (Admin & Staf Gudang), lokasi gudang, kategori, 12 data produk, satuan konversi, harga grosir, dan saldo stok awal.
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+> **Perhatian:** `migrate:fresh` menghapus seluruh tabel yang sudah ada di database tersebut.
+
+Jika hanya ingin menjalankan ulang seeder akun pengguna:
+
+```bash
+php artisan db:seed --class=UserSeeder
+```
+
+**Cara B: Import SQL Manual**
+
+Impor file `digital_stock.sql` melalui phpMyAdmin ke database `digital_stock`. Jika memakai cara ini, Anda **tidak perlu** menjalankan `php artisan migrate:fresh --seed`.
+
+### Langkah 5: Hubungkan Symbolic Link Storage
+
+Agar foto produk dan kategori di `storage/app/public` dapat tampil di halaman web:
+
+```bash
+php artisan storage:link
+```
+
+### Langkah 6: Jalankan Server Backend & Vite Frontend
+
+Aplikasi memerlukan **dua terminal** yang berjalan bersamaan.
+
+**Terminal 1 (server Laravel):**
+
+```bash
+php artisan serve
+```
+
+**Terminal 2 (Vite asset bundler):**
+
+```bash
+npm run dev
+```
+
+Setelah kedua server aktif, buka browser dan akses <http://127.0.0.1:8000>.
+
+---
+
+## 3. Akun Pengujian (Default Credentials)
+
+Gunakan akun berikut untuk menguji pemisahan hak akses (*Role-Based Access Control*):
+
+| Peran (Role) | Email | Password | Hak Akses Utama |
+|---|---|---|---|
+| **Owner / Admin** | `admin@digitalstock.com` | `password123` | Akses penuh: Kelola Akun Staf, Kategori & Produk, Satuan & Harga Grosir, Lokasi Gudang, Persetujuan Pesanan WA, Laporan Penjualan Bulanan, Kasir POS, Kasbon, & Mutasi Stok |
+| **Staf Gudang** | `staff@digitalstock.com` | `password123` | Operasional harian: Pantau Stok Multi-Gudang, Cetak Laporan Stok Fisik (Opname), Mutasi Antar-Gudang, Damage Log, Kasir POS Walk-In, & Pencatatan Kasbon |
+| **Pelanggan (B2B / B2C)** | Daftar via menu `/register` | Bebas | Melihat katalog produk *real-time*, menyusun draf pesanan (Wishlist), mengirim pesanan via WhatsApp, dan memantau riwayat status pesanan |

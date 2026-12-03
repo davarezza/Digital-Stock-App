@@ -19,7 +19,7 @@ class WishListController extends Controller
             ->latest()
             ->get();
 
-        $message = "*Halo Admin Grosir Kita, saya ingin memesan:*\n\n";
+        $message = "*Halo Admin Digital Stock, saya ingin memesan:*\n\n";
         foreach ($wishlists as $index => $item) {
             $no = $index + 1;
             $productName = $item->product->name;
